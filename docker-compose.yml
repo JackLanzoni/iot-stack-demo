@@ -1,0 +1,41 @@
+version: '3.8'
+
+networks:
+  iot-net:
+    driver: bridge
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto
+    container_name: mosquitto
+    networks:
+      - iot-net
+    ports:
+      - "0.0.0.0:1885:1883"
+    volumes:
+      - ../mosquitto/config:/mosquitto/config
+      - ../mosquitto/data:/mosquitto/data
+      - ../mosquitto/log:/mosquitto/log
+
+  nodered:
+    image: nodered/node-red
+    container_name: nodered
+    networks:
+      - iot-net
+    ports:
+      - "0.0.0.0:1880:1880"
+    volumes:
+      - ../nodered:/data
+    depends_on:
+      - mosquitto
+
+  thingsboard:
+    image: thingsboard/tb-postgres
+    container_name: thingsboard
+    networks:
+      - iot-net
+    ports:
+      - "0.0.0.0:9090:9090"
+      - "0.0.0.0:1884:1883"
+    depends_on:
+      - mosquitto
